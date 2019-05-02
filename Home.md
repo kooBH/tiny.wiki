@@ -53,25 +53,7 @@ variable decl 없음
 ---
 
 ```
-sel_stmt    : IF LPAREN exp RPAREN stmt
-                 { $$ = newStmtNode(IfK);
-                   $$->child[0] = $3;
-                   $$->child[1] = $5;
-                   $$->child[2] = NULL;
-                 }
-            | IF LPAREN exp RPAREN stmt ELSE stmt
-                 { $$ = newStmtNode(IfK);
-                   $$->child[0] = $3;
-                   $$->child[1] = $5;
-                   $$->child[2] = $7;
-                 }
- 
-```
-
-shift - reduce conflict
-```
-/*
-sel_stmt    : IF LPAREN exp RPAREN stmt
+sel_stmt    : IF LPAREN exp RPAREN stmt %prec ELSE
                  { $$ = newStmtNode(IfK);
                    $$->child[0] = $3;
                    $$->child[1] = $5;
@@ -84,23 +66,55 @@ sel_stmt    : IF LPAREN exp RPAREN stmt
                    $$->child[2] = $7;
                  }
             ;
-*/
-sel_stmt    : IF LPAREN exp RPAREN stmt sel_stmt_alt
-                 { $$ = newStmtNode(IfK);
-                   $$->child[0] = $3;
-                   $$->child[1] = $5;
-                   $$->child[2] = NULL;
-                 }
-            ;
-
-sel_stmt_alt : ELSE stmt 
-            {
-              $$ = newStmtNode(ElseK);
-              $$->child[0] = $2;
-
-            }
-             |";"/* Empty Rule*/
-            ;
 ```
+
+shift - reduce conflict  
+
+%prec 으로 ELSE에 우선순위를 줌/.  는 잘 안되네
+
+http://nlp.kookmin.ac.kr/sskang/lect/compiler/lexyacc/Lex_Yacc.htm
+https://stackoverflow.com/questions/12731922/reforming-the-grammar-to-remove-shift-reduce-conflict-in-if-then-else
 The ambiguity can be eliminated by introducing auxiliary
 nonterminals
+
+---
+
+-v 명령어로 output 파일 확인
+
+```
+State 103 conflicts: 1 shift/reduce
+
+State 103
+
+   32 sel_stmt: IF LPAREN exp RPAREN stmt .
+   33         | IF LPAREN exp RPAREN stmt . ELSE stmt
+
+    ELSE  shift, and go to state 108
+
+    ELSE      [reduce using rule 32 (sel_stmt)]
+    $default  reduce using rule 32 (sel_stmt)
+
+
+```
+
+```
+%right ELSE
+```
+하고 
+```
+sel_stmt    : IF LPAREN exp RPAREN stmt %prec ELSE
+                 { $$ = newStmtNode(IfK);
+                   $$->child[0] = $3;
+                   $$->child[1] = $5;
+                   $$->child[2] = NULL;
+                 }
+            | IF LPAREN exp RPAREN stmt ELSE stmt
+                 { $$ = newStmtNode(IfK);
+                   $$->child[0] = $3;
+                   $$->child[1] = $5;
+                   $$->child[2] = $7;
+                 }
+            ;
+```
+해서 shift에 우선순위 줌
+
