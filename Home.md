@@ -69,3 +69,38 @@ sel_stmt    : IF LPAREN exp RPAREN stmt
 ```
 
 shift - reduce conflict
+```
+/*
+sel_stmt    : IF LPAREN exp RPAREN stmt
+                 { $$ = newStmtNode(IfK);
+                   $$->child[0] = $3;
+                   $$->child[1] = $5;
+                   $$->child[2] = NULL;
+                 }
+            | IF LPAREN exp RPAREN stmt ELSE stmt
+                 { $$ = newStmtNode(IfK);
+                   $$->child[0] = $3;
+                   $$->child[1] = $5;
+                   $$->child[2] = $7;
+                 }
+            ;
+*/
+sel_stmt    : IF LPAREN exp RPAREN stmt sel_stmt_alt
+                 { $$ = newStmtNode(IfK);
+                   $$->child[0] = $3;
+                   $$->child[1] = $5;
+                   $$->child[2] = NULL;
+                 }
+            ;
+
+sel_stmt_alt : ELSE stmt 
+            {
+              $$ = newStmtNode(ElseK);
+              $$->child[0] = $2;
+
+            }
+             |";"/* Empty Rule*/
+            ;
+```
+The ambiguity can be eliminated by introducing auxiliary
+nonterminals
