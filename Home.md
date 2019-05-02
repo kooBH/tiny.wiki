@@ -38,3 +38,34 @@ var         : saveName
                  }
             ;
 ```
+
+해결함
+
+---
+
+함수 타입이 안나옴.  
+파라매터로 가는 어레이 구분 안함
+파라매터도 decl 표시 해야하나?
+variable decl 없음  
+
+괄호 추가해야하나. 귀찮아질거 같은데 
+
+---
+
+```
+sel_stmt    : IF LPAREN exp RPAREN stmt
+                 { $$ = newStmtNode(IfK);
+                   $$->child[0] = $3;
+                   $$->child[1] = $5;
+                   $$->child[2] = NULL;
+                 }
+            | IF LPAREN exp RPAREN stmt ELSE stmt
+                 { $$ = newStmtNode(IfK);
+                   $$->child[0] = $3;
+                   $$->child[1] = $5;
+                   $$->child[2] = $7;
+                 }
+ 
+```
+
+shift - reduce conflict
